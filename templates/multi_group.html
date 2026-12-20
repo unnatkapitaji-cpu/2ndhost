@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <div class="card-header">
+    <div>
+      <h2>Multi Group Manager (Sequential)</h2>
+      <p class="card-sub">Runs strictly one-by-one: Group 1 → wait Msg Delay → Group 2 → wait Msg Delay → repeat (with optional cooldown).</p>
+    </div>
+    <div class="btn-row wrap">
+      <select id="mgAccountSelect" class="inline-select"></select>
+      <label class="checkbox-row compact-check">
+        <input type="checkbox" id="mgIncludeAll" />
+        <span>Include 1-to-1</span>
+      </label>
+      <button type="button" class="btn btn-primary btn-sm" id="mgFetchBtn">Fetch Groups</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="mgSelectAllBtn" disabled>Select All</button>
+      <button type="button" class="btn btn-secondary btn-sm" id="mgStartSelectedBtn">Start Selected</button>
+      <button type="button" class="btn btn-danger btn-sm" id="mgStopSelectedBtn">Stop Selected</button>
+    </div>
+  </div>
+
+  <div id="mgAlert" class="alert hidden"></div>
+
+  <div class="bulk-panel">
+    <div class="bulk-panel-top">
+      <label class="checkbox-row compact-check">
+        <input type="checkbox" id="mgSelectAll" />
+        <span>Select All (<strong id="mgSelectedCount">0</strong> selected)</span>
+      </label>
+      <span class="hint">Example: Msg Delay <strong>30s</strong>, Cooldown After <strong>10 msgs</strong>, Cooldown Wait <strong>60s</strong> (set 0 to turn off).</span>
+    </div>
+
+    <div class="bulk-grid">
+      <div class="field bulk-msg-field">
+        <label for="mgApplyMsg">Message for Selected Groups</label>
+        <input type="text" id="mgApplyMsg" placeholder="Write message to apply to all selected groups…" />
+      </div>
+      <div class="field">
+        <label for="mgApplyInterval">Msg Delay (seconds)</label>
+        <input type="number" id="mgApplyInterval" min="30" value="60" placeholder="e.g. 30" />
+      </div>
+      <div class="field">
+        <label for="mgApplyMax">Max Messages (0 = Unlimited)</label>
+        <input type="number" id="mgApplyMax" min="0" value="0" placeholder="0 = ∞" />
+      </div>
+      <div class="field">
+        <label for="mgApplyCooldownAfter">Cooldown After Msgs (0 = Off)</label>
+        <input type="number" id="mgApplyCooldownAfter" min="0" max="10000" value="0" placeholder="e.g. 10" />
+      </div>
+      <div class="field">
+        <label for="mgApplyCooldownSec">Cooldown Wait (seconds, 0 = Off)</label>
+        <input type="number" id="mgApplyCooldownSec" min="0" max="86400" value="0" placeholder="e.g. 60" />
+      </div>
+      <div class="field bulk-apply-wrap">
+        <label class="bulk-spacer" aria-hidden="true">&nbsp;</label>
+        <button type="button" class="btn btn-secondary btn-block" id="mgApplyBtn">Apply to Selected</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table class="data-table multi-table">
+      <thead>
+        <tr>
+          <th style="width:40px;"></th>
+          <th style="min-width:190px;">Group Name / ID</th>
+          <th style="min-width:220px;">Message</th>
+          <th style="min-width:110px;">Msg Delay (s)</th>
+          <th style="min-width:105px;">Max Msgs (0=∞)</th>
+          <th style="min-width:130px;">Cooldown After Msgs</th>
+          <th style="min-width:130px;">Cooldown Wait (s)</th>
+          <th style="min-width:105px;">Status</th>
+          <th style="min-width:78px;">Sent</th>
+          <th style="min-width:145px;">Task Controls</th>
+        </tr>
+      </thead>
+      <tbody id="mgGroupsBody">
+        <tr><td colspan="10" class="empty-cell">Click <strong>Fetch Groups</strong> to load available Instagram groups.</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card" style="margin-top:18px;">
+  <div class="card-header">
+    <div>
+      <h2>Live Logs Console</h2>
+      <p class="card-sub">Instant WebSocket stream for multi-group tasks and delivery status.</p>
+    </div>
+    <div class="btn-row">
+      <a href="{{ url_for('pages.live_logs') }}" class="btn btn-ghost btn-sm">Full Console</a>
+      <button type="button" class="btn btn-danger btn-sm" id="mgClearLogsBtn">Clear</button>
+    </div>
+  </div>
+  <div class="log-feed compact" id="mgLogConsole" style="height:240px;">
+    <div class="empty-cell">Waiting for live events…</div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/multi_group.js') }}"></script>
+{% endblock %}
